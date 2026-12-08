@@ -1,5 +1,6 @@
 require('dotenv').config();
 const express = require('express');
+const cors = require('cors');
 const { Pool } = require('pg');
 const { createWorkspaceRouter } = require('./routes/workspace');
 const { WorkspaceStore } = require('./services/workspace-store');
@@ -21,13 +22,25 @@ if (process.env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || jwtSecr
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
-app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', process.env.FRONTEND_ORIGIN || 'http://localhost:5173');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,PUT,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
-  if (req.method === 'OPTIONS') return res.sendStatus(204);
-  next();
-});
+const allowedOrigins = [
+  'https://medicare-sitanshu-n7j2jg81u-sitanshus-projects-97fd1453.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:3000',
+  ...(process.env.FRONTEND_ORIGIN || '').split(',').map(origin => origin.trim()).filter(Boolean),
+];
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error(`Not allowed by CORS: ${origin}`));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+  maxAge: 86400,
+};
+app.use(cors(corsOptions));
+// Express 5 requires a named or regex wildcard; global cors middleware also handles preflight.
+app.options(/.*/, cors(corsOptions));
 app.get('/api/health', async (_req, res) => {
   try { res.json({ status: 'ok', storage: await store.health() }); }
   catch { res.status(503).json({ status: 'unavailable' }); }
