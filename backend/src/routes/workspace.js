@@ -1,6 +1,6 @@
 const express = require('express');
 
-const collections = ['appointments', 'doctors', 'pharmacies', 'medicines', 'prescriptions', 'labs', 'departments'];
+const collections = ['appointments', 'doctors', 'pharmacies', 'medicines', 'prescriptions', 'labs', 'departments', 'availability'];
 function isWorkspace(value) {
   return value && typeof value === 'object' && collections.every(key => Array.isArray(value[key]));
 }
@@ -13,14 +13,17 @@ function createWorkspaceRouter(store) {
   });
 
   router.get('/workspace', async (_req, res, next) => {
-    try { res.json(await store.read()); }
+    try { res.json(await store.read(req.user)); }
     catch (error) { next(error); }
   });
 
   router.put('/workspace', async (req, res, next) => {
     if (!isWorkspace(req.body)) return res.status(400).json({ error: 'Invalid workspace payload' });
-    try { res.json({ saved: true, storage: await store.write(req.body) }); }
-    catch (error) { next(error); }
+    try {
+      const result = await store.write(req.body, req.user);
+      if (result.error) return res.status(403).json({ error: result.error });
+      res.json({ saved: true, storage: result.storage });
+    } catch (error) { next(error); }
   });
 
   return router;

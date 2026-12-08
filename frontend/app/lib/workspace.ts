@@ -4,9 +4,10 @@ export type Appointment = { id: string; patient: string; patientId: string; doct
 export type Doctor = { id: string; name: string; department: string; experience: number; fee: number; verified: boolean; rejected?: boolean; initials: string; registration: string };
 export type Pharmacy = { id: string; name: string; owner: string; email: string; license: string; verified: boolean; rejected?: boolean };
 export type Medicine = { id: string; name: string; category: string; stock: number; price: number; reorderAt: number };
-export type Prescription = { id: string; patient: string; doctor: string; medicine: string; instructions: string; status: "Ready" | "Dispensed"; date: string };
-export type LabRequest = { id: string; patient: string; doctor: string; test: string; status: "Requested" | "Completed"; date: string };
-export type WorkspaceData = { appointments: Appointment[]; doctors: Doctor[]; pharmacies: Pharmacy[]; medicines: Medicine[]; prescriptions: Prescription[]; labs: LabRequest[]; departments: string[] };
+export type Prescription = { id: string; patient: string; patientId?: string; doctor: string; medicine: string; instructions: string; status: "Ready" | "Dispensed"; date: string };
+export type LabRequest = { id: string; patient: string; patientId?: string; doctor: string; test: string; status: "Requested" | "Completed"; date: string };
+export type DoctorAvailability = { doctorId: string; days: string[]; from: string; until: string; duration: number };
+export type WorkspaceData = { appointments: Appointment[]; doctors: Doctor[]; pharmacies: Pharmacy[]; medicines: Medicine[]; prescriptions: Prescription[]; labs: LabRequest[]; departments: string[]; availability: DoctorAvailability[] };
 
 const initial: WorkspaceData = {
   appointments: [
@@ -37,32 +38,43 @@ const initial: WorkspaceData = {
     { id: "LAB-108", patient: "Aarav Shah", doctor: "Dr. Mira Patel", test: "Complete blood count", status: "Requested", date: "2026-12-07" },
   ],
   departments: ["Cardiology", "Dermatology", "General Medicine", "Neurology", "Orthopedics", "Pediatrics"],
+  availability: [
+    { doctorId: "d1", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], from: "12:00", until: "17:00", duration: 30 },
+    { doctorId: "d2", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], from: "09:00", until: "17:00", duration: 30 },
+    { doctorId: "d3", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], from: "09:00", until: "17:00", duration: 30 },
+    { doctorId: "d4", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], from: "09:00", until: "17:00", duration: 30 },
+  ],
 };
 
-const STORAGE_KEY = "careloop-workspace-v1";
-export function loadWorkspace(): WorkspaceData {
+const STORAGE_KEY = "careloop-workspace-v2";
+const API_BASE = import.meta.env.VITE_API_URL || "";
+export function loadWorkspace(accountId = "guest"): WorkspaceData {
   if (typeof window === "undefined") return initial;
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
+    const saved = window.localStorage.getItem(`${STORAGE_KEY}:${accountId}`);
     return saved ? { ...initial, ...JSON.parse(saved) as Partial<WorkspaceData> } : initial;
   } catch { return initial; }
 }
-export function saveWorkspace(data: WorkspaceData) {
-  if (typeof window !== "undefined") window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+export function saveWorkspace(data: WorkspaceData, accountId = "guest") {
+  if (typeof window !== "undefined") window.localStorage.setItem(`${STORAGE_KEY}:${accountId}`, JSON.stringify(data));
 }
 export function newId(prefix: string) { return `${prefix}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`; }
 export function prettyDate(value: string) { return new Date(`${value}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
 
-export async function readRemoteWorkspace(): Promise<WorkspaceData | null> {
+export async function readRemoteWorkspace(token: string): Promise<WorkspaceData | null> {
   try {
-    const response = await fetch("/api/workspace");
+    const response = await fetch(`${API_BASE}/api/workspace`, { headers: { Authorization: `Bearer ${token}` } });
     if (!response.ok) return null;
     const data: unknown = await response.json();
     return data && typeof data === "object" && "appointments" in data ? data as WorkspaceData : null;
   } catch { return null; }
 }
 
-export async function writeRemoteWorkspace(data: WorkspaceData): Promise<void> {
-  try { await fetch("/api/workspace", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); }
-  catch { /* Browser persistence remains available when the API is offline. */ }
+export async function writeRemoteWorkspace(data: WorkspaceData, token: string): Promise<{ error: string; offline: boolean; status?: number } | null> {
+  try {
+    const response = await fetch(`${API_BASE}/api/workspace`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(data) });
+    if (response.ok) return null;
+    const result = await response.json();
+    return { error: result.error || "The server rejected this update.", offline: false, status: response.status };
+  } catch { return { error: "The API is offline. Your changes are saved in this browser.", offline: true }; }
 }

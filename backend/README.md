@@ -1,20 +1,36 @@
 # CareLoop API
 
-The Express API backs the shared workspace state used by the frontend.
+Express REST API for account sessions and hospital/pharmacy workflows.
 
-## Run locally
+## Start
 
 ```sh
+cp .env.example .env
 npm install
 npm run dev
 ```
 
-The API listens on port `4000`. With no `DATABASE_URL`, it uses process memory so it can run without a database. To persist between restarts, set `DATABASE_URL` to a PostgreSQL connection string; the service creates its small JSONB workspace table on startup. Optionally set `DATABASE_SSL=true` for hosted PostgreSQL and `FRONTEND_ORIGIN` for the frontend origin (defaults to `http://localhost:5173`).
+Without `DATABASE_URL`, demo users and the shared workspace run in process memory. With PostgreSQL configured, startup applies `src/db/migrations/001_initial.sql`, seeds demo accounts, and stores both the role workspace view and normalized account, provider, appointment, consultation, prescription, lab, department, and medicine records.
+
+Set `JWT_SECRET` to a random secret of at least 32 characters in production. Set `DATABASE_SSL=true` when the PostgreSQL provider requires TLS. `FRONTEND_ORIGIN` controls the allowed browser origin.
+
+## Demo sessions
+
+All demo accounts use `CareLoop123!`:
+
+- `patient@careloop.test`
+- `doctor@careloop.test`
+- `pharmacy@careloop.test`
+- `admin@careloop.test`
+
+Additional demo clinician and patient accounts are seeded for the sample schedule.
 
 ## Endpoints
 
 - `GET /api/health` reports API and storage status.
-- `GET /api/workspace` reads the shared role workspace (returns `null` before the first save).
-- `PUT /api/workspace` saves a workspace document after validating its required collections.
+- `POST /api/auth/login` exchanges email and password for a signed bearer token.
+- `GET /api/auth/me` returns the current active account.
+- `GET /api/workspace` returns role-scoped workspace data.
+- `PUT /api/workspace` applies role-limited changes. PostgreSQL writes run in a transaction with a lock; the API checks appointment collisions, record ownership, prescription status and nonnegative inventory before committing.
 
-The frontend synchronizes this document with the API when available and retains browser storage as an offline fallback.
+The browser keeps account sessions separately and keeps a local per-account workspace copy for the current session and offline writes.

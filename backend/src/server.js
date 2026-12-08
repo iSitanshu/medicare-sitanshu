@@ -3,6 +3,8 @@ const express = require('express');
 const { Pool } = require('pg');
 const { createWorkspaceRouter } = require('./routes/workspace');
 const { WorkspaceStore } = require('./services/workspace-store');
+const { createAuthRouter } = require('./routes/auth');
+const { requireAuth } = require('./middleware/auth');
 
 const app = express();
 const port = Number(process.env.PORT || 4000);
@@ -11,6 +13,10 @@ const pool = process.env.DATABASE_URL ? new Pool({
   ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
 }) : null;
 const store = new WorkspaceStore(pool);
+const jwtSecret = process.env.JWT_SECRET || 'careloop-development-secret-change-before-deploy';
+if (process.env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || jwtSecret.length < 32 || jwtSecret.startsWith('replace-with-'))) {
+  throw new Error('Set JWT_SECRET to a random value of at least 32 characters in production');
+}
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
@@ -21,7 +27,12 @@ app.use((req, res, next) => {
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
-app.use('/api', createWorkspaceRouter(store));
+app.get('/api/health', async (_req, res) => {
+  try { res.json({ status: 'ok', storage: await store.health() }); }
+  catch { res.status(503).json({ status: 'unavailable' }); }
+});
+app.use('/api/auth', createAuthRouter(store, jwtSecret));
+app.use('/api', requireAuth(jwtSecret, store), createWorkspaceRouter(store, jwtSecret));
 app.use((error, _req, res, _next) => {
   console.error(error);
   res.status(500).json({ error: 'Internal server error' });

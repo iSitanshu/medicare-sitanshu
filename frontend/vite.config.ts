@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [tailwindcss(), reactRouter()],
-  server: { proxy: { "/api": "http://localhost:4000" } },
+  server: { port: 5173, strictPort: true, proxy: { "/api": "http://localhost:4000" } },
   resolve: {
     tsconfigPaths: true,
   },

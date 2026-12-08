@@ -1,5 +1,6 @@
 import type { Route } from "./+types/home";
 import WorkspacePage from "../pages/WorkspacePage";
+import AuthGate from "../components/AuthGate";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -9,5 +10,5 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
-  return <WorkspacePage />;
+  return <AuthGate>{(user, token, logout) => <WorkspacePage user={user} token={token} onLogout={logout} />}</AuthGate>;
 }
