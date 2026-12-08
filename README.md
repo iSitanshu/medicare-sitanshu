@@ -4,31 +4,14 @@ CareLoop is a role-based care workspace for patients, clinicians, pharmacy staff
 
 ## Screenshots
 
-### Architecture
-
 ![CareLoop architecture](docs/achitecture/medical_sitanshm.png)
 
-### Patient
-
-![Patient sign in](docs/patient/Patient_login.png)
-![Find a doctor and book](docs/patient/find_doctor:appointment.png)
-![Appointment booked](docs/patient/appointment_booked.png)
-![Patient health records](docs/patient/patient_healt_records.png)
-
-### Doctor
-
-![Doctor consultation](docs/doctor/patient_appointment_consultant.png)
-![Doctor profile](docs/doctor/doctor_profile.png)
-
-### Pharmacy
-
-![Pharmacy inventory](docs/shop/inventory.png)
-![Patient medicine view](docs/shop/shop_detail_patient_medicine.png)
-
-### Administration
-
-![Provider verification](docs/admin/verify_doctor.png)
-![Admin appointment report](docs/admin/appointment_report_in_dashboard.png)
+| Workflow | Screenshot |
+| --- | --- |
+| Patient appointment booking | ![Appointment booked](docs/patient/appointment_booked.png) |
+| Doctor consultation | ![Doctor consultation](docs/doctor/patient_appointment_consultant.png) |
+| Pharmacy inventory | ![Pharmacy inventory](docs/shop/inventory.png) |
+| Administrator provider review | ![Provider verification](docs/admin/verify_doctor.png) |
 
 ## Technology
 
