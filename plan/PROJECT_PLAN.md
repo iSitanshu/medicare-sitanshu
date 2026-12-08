@@ -6,7 +6,7 @@ Build a small, role-based hospital and pharmacy workspace around the essential c
 ## Architecture and stack
 - **Frontend:** Existing React 19, TypeScript, React Router 8, Vite and Tailwind CSS 4 setup.
 - **Current MVP data:** Typed browser storage with one shared state so changes made in one role are visible in the others.
-- **Backend target:** Express REST API, JWT role authorization, PostgreSQL through Prisma. The current backend is scaffolding only and has no server or usable schema; database configuration is not available in this repository.
+- **Backend:** Express REST API with a PostgreSQL JSONB workspace store and browser storage fallback. No `DATABASE_URL` is configured, so the API runs in memory locally until PostgreSQL is provided. Authentication and normalized Prisma models remain future work.
 
 ## Role features
 - **Patient:** Browse verified doctors by department, book an open slot, see appointments, prescriptions and lab requests.
@@ -37,8 +37,10 @@ Use a small typed service layer (`frontend/app/lib`) with endpoints grouped by w
 - [x] Establish implementation plan and decision log.
 - [x] Build shared app shell and all four role views.
 - [x] Complete cross-role booking → consultation → prescription/lab → fulfillment flows in the browser-persisted MVP.
-- [ ] Configure Express, Prisma and PostgreSQL once a database URL and runtime setup are available.
-- [ ] Replace local persistence with REST calls and verify concurrency/authorization.
+- [x] Add a runnable Express API, health endpoint, workspace persistence route and PostgreSQL JSONB store with in-memory development fallback.
+- [ ] Configure a database URL and add authenticated, normalized workflow endpoints.
+- [x] Synchronize workspace snapshots through REST while retaining browser storage when the API is unavailable.
+- [ ] Add authenticated workflow operations and verify concurrency/authorization.
 
 ## Validation strategy
 For the frontend milestone, manually exercise all four role handoffs, refresh persistence, responsive navigation, duplicate-slot blocking and stock underflow prevention. For backend integration, validate auth boundaries, appointment uniqueness, transactional stock changes, provider approvals and API error states.

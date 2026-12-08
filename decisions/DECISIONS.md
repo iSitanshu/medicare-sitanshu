@@ -17,3 +17,9 @@
 - **Decision:** Model only those workflow records in the frontend prototype and defer expanded reports, billing and lab operations.
 - **Reason:** The provided screenshots and requirements center on these handoffs; the user requested essential workflows without over-engineering.
 - **Impact:** The first implementation stays small while the schema plan captures the relationships needed for backend integration.
+
+## D-004 — Add an API snapshot store before database setup
+- **Requirement:** Provide a working backend boundary that can be used in local development before a PostgreSQL instance is configured.
+- **Decision:** Add an Express workspace API with a PostgreSQL JSONB store when `DATABASE_URL` is set and process memory otherwise; keep browser storage as an offline fallback.
+- **Reason:** The project has no configured database URL, and the existing frontend already represents shared workflow data as one typed workspace document.
+- **Impact:** The UI can sync state to a backend now. Login, role authorization, normalized workflow tables and transactional domain operations remain future steps.
