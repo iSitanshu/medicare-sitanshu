@@ -8,8 +8,9 @@ const { requireAuth } = require('./middleware/auth');
 
 const app = express();
 const port = Number(process.env.PORT || 4000);
-const pool = process.env.DATABASE_URL ? new Pool({
-  connectionString: process.env.DATABASE_URL,
+const connectionString = process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL;
+const pool = connectionString ? new Pool({
+  connectionString,
   ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
 }) : null;
 const store = new WorkspaceStore(pool);
