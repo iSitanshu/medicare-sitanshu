@@ -3,7 +3,7 @@ import type { Role } from "./workspace";
 export type AuthUser = { id: string; email: string; name: string; role: Role };
 export type AuthSession = { token: string; user: AuthUser };
 const TOKEN_KEY = "careloop-access-token";
-const API_BASE = import.meta.env.VITE_API_URL || "";
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 export function getToken() { return typeof window === "undefined" ? null : window.localStorage.getItem(TOKEN_KEY); }
 export function saveToken(token: string | null) {

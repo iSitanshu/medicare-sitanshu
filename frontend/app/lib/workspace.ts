@@ -47,7 +47,7 @@ const initial: WorkspaceData = {
 };
 
 const STORAGE_KEY = "careloop-workspace-v2";
-const API_BASE = import.meta.env.VITE_API_URL || "";
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 export function loadWorkspace(accountId = "guest"): WorkspaceData {
   if (typeof window === "undefined") return initial;
   try {

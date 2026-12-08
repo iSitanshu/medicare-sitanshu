@@ -22,15 +22,17 @@ if (process.env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || jwtSecr
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
-const allowedOrigins = [
+const normalizeOrigin = origin => origin.trim().replace(/\/+$/, '');
+const allowedOrigins = new Set([
   'https://medicare-sitanshu-n7j2jg81u-sitanshus-projects-97fd1453.vercel.app',
   'http://localhost:5173',
   'http://localhost:3000',
-  ...(process.env.FRONTEND_ORIGIN || '').split(',').map(origin => origin.trim()).filter(Boolean),
-];
+  ...(process.env.FRONTEND_ORIGIN || '').split(','),
+  ...(process.env.CORS_ORIGINS || '').split(','),
+].map(normalizeOrigin).filter(Boolean));
 const corsOptions = {
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    if (!origin || allowedOrigins.has(normalizeOrigin(origin))) return callback(null, true);
     return callback(new Error(`Not allowed by CORS: ${origin}`));
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -38,9 +40,8 @@ const corsOptions = {
   credentials: true,
   maxAge: 86400,
 };
+// The global middleware also handles OPTIONS preflight with the same origin policy.
 app.use(cors(corsOptions));
-// Express 5 requires a named or regex wildcard; global cors middleware also handles preflight.
-app.options(/.*/, cors(corsOptions));
 app.get('/api/health', async (_req, res) => {
   try { res.json({ status: 'ok', storage: await store.health() }); }
   catch { res.status(503).json({ status: 'unavailable' }); }

@@ -12,7 +12,7 @@ npm run dev
 
 Without `DATABASE_URL`, demo users and the shared workspace run in process memory. With PostgreSQL configured, startup applies `src/db/migrations/001_initial.sql`, seeds demo accounts, and stores both the role workspace view and normalized account, provider, appointment, consultation, prescription, lab, department, availability, and medicine records. The API prefers `DATABASE_URL_POOLED` for runtime connections when set, then falls back to `DATABASE_URL`.
 
-Set `JWT_SECRET` to a random secret of at least 32 characters in production. Set `DATABASE_SSL=true` when the PostgreSQL provider requires TLS. `FRONTEND_ORIGIN` controls the allowed browser origin.
+Set `JWT_SECRET` to a random secret of at least 32 characters in production. Set `DATABASE_SSL=true` when the PostgreSQL provider requires TLS. `FRONTEND_ORIGIN` and the optional comma-separated `CORS_ORIGINS` control allowed browser origins. CORS origins are matched exactly after trimming trailing slashes; browser `OPTIONS` requests use the same policy as regular requests.
 
 ## Demo sessions
 
