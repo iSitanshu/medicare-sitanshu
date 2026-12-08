@@ -1,16 +1,13 @@
 import type { Route } from "./+types/home";
-import { Welcome } from "../welcome/welcome";
+import WorkspacePage from "../pages/WorkspacePage";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "New React Router App" },
-    { name: "description", content: "Welcome to React Router!" },
+    { title: "CareLoop · Connected care" },
+    { name: "description", content: "Appointments, care records and pharmacy workflows in one place." },
   ];
 }
 
 export default function Home() {
-  return 
-  <h1 className="text-3xl font-bold underline">
-      Hello world!
-    </h1>;
+  return <WorkspacePage />;
 }
